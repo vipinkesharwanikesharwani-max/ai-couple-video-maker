@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Couple Video Maker</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f7f1f7;margin:0;padding:20px;color:#222}
+.card{max-width:520px;margin:auto;background:white;border-radius:20px;padding:22px;box-shadow:0 5px 25px #0001}
+h1{text-align:center}.row{display:grid;gap:12px;margin:15px 0}
+label{font-weight:bold}.mode{display:flex;gap:10px}.mode button{flex:1;padding:12px;border:0;border-radius:12px;background:#eee}
+.mode button.active{background:#e91e63;color:white}
+.preview{display:flex;gap:10px}.preview img{width:50%;height:220px;object-fit:cover;border-radius:14px;background:#eee}
+button.main{width:100%;padding:15px;border:0;border-radius:14px;background:#111;color:#fff;font-size:17px}
+#status{text-align:center;margin-top:15px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>❤️ AI Couple Video Maker</h1>
+<div class="row">
+<label>Boy Photo</label><input id="boy" type="file" accept="image/*">
+<label>Girl Photo</label><input id="girl" type="file" accept="image/*">
+</div>
+<div class="mode">
+<button id="love" class="active">❤️ Love</button>
+<button id="sad">😢 Sad</button>
+</div>
+<div class="preview">
+<img id="boyPreview"><img id="girlPreview">
+</div>
+<button class="main" id="generate">🎬 Generate Video</button>
+<div id="status"></div>
+</div>
+<script>
+let mode="love";
+const $=id=>document.getElementById(id);
+$("love").onclick=()=>{mode="love";$("love").classList.add("active");$("sad").classList.remove("active")};
+$("sad").onclick=()=>{mode="sad";$("sad").classList.add("active");$("love").classList.remove("active")};
+function preview(input,img){input.onchange=()=>{if(input.files[0])img.src=URL.createObjectURL(input.files[0])}}
+preview($("boy"),$("boyPreview")); preview($("girl"),$("girlPreview"));
+$("generate").onclick=async()=>{
+  if(!$("boy").files[0]||!$("girl").files[0]){
+    $("status").textContent="Pehle dono photos select karo.";return;
+  }
+
+  $("status").textContent="⏳ Video request bheji ja rahi hai...";
+
+  const formData=new FormData();
+  formData.append("boy",$("boy").files[0]);
+  formData.append("girl",$("girl").files[0]);
+  formData.append("mode",mode);
+
+  try{
+    // Backend endpoint: /api/generate-video
+    const response=await fetch("/api/generate-video",{
+      method:"POST",
+      body:formData
+    });
+
+    const data=await response.json();
+
+    if(!response.ok) throw new Error(data.error||"Video generate nahi hua.");
+
+    $("status").innerHTML=`🎬 Video ready! <a href="${data.videoUrl}" target="_blank">▶️ Video dekho</a>`;
+  }catch(error){
+    $("status").textContent="❌ "+error.message;
+  }
+};
+</script>
+</body>
+</html>
